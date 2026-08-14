@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, X, Trash2, Loader2, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus, X, Trash2, Loader2, Check, ChevronDown, ChevronUp, Luggage, Sparkles } from 'lucide-react';
 import { ClothingItem, Outfit, PackingList, Season, getAllClothes, getAllOutfits, getAllPackingLists, savePackingList, deletePackingList } from '@/lib/db';
 
 const OCCASION_SEASONS: Record<string, Season[]> = {
@@ -39,7 +39,7 @@ export default function PackingPage() {
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-indigo-500" size={32} />
+      <Loader2 className="animate-spin text-olive" size={32} />
     </div>
   );
 
@@ -47,22 +47,22 @@ export default function PackingPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Packing Lists</h1>
-          <p className="text-sm text-gray-500">{lists.length} lists</p>
+          <h1 className="text-2xl font-bold text-ink">Packing Lists</h1>
+          <p className="text-sm text-ash">{lists.length} lists</p>
         </div>
         <button
           onClick={() => setShowBuilder(true)}
-          className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-indigo-700 transition-colors shadow-sm"
+          className="flex items-center gap-2 bg-olive text-white px-4 py-2 rounded-md font-medium hover:bg-olive-dark transition-colors shadow-sm"
         >
           <Plus size={18} /> New List
         </button>
       </div>
 
       {lists.length === 0 ? (
-        <div className="text-center py-20 text-gray-400">
-          <div className="text-5xl mb-3">🧳</div>
-          <p className="text-lg font-medium">No packing lists yet</p>
-          <p className="text-sm">Create a list for your next trip</p>
+        <div className="flex flex-col items-center text-center py-20 text-ash">
+          <Luggage size={32} strokeWidth={1.5} className="mb-3 text-line" />
+          <p className="text-base font-medium text-ink">No packing lists yet</p>
+          <p className="text-sm mt-1">Create a list for your next trip</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -94,11 +94,11 @@ function PackingListCard({ list, clothes, outfits, onDelete }: {
   const extraItems = list.extraItemIds.map(id => clothes.find(c => c.id === id)).filter(Boolean) as ClothingItem[];
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-lg border border-line shadow-sm overflow-hidden">
       <div className="p-4 flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-gray-900">{list.name}</h3>
-          <p className="text-sm text-gray-500">{list.tripDays} days · {list.occasion} · {list.outfitIds.length} outfits</p>
+          <h3 className="font-semibold text-ink">{list.name}</h3>
+          <p className="text-sm text-ash">{list.tripDays} days · {list.occasion} · {list.outfitIds.length} outfits</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -106,19 +106,19 @@ function PackingListCard({ list, clothes, outfits, onDelete }: {
             onBlur={() => setConfirm(false)}
             className="p-1.5 hover:bg-red-50 hover:text-red-500 rounded-full transition-colors"
           >
-            {confirm ? <Check size={16} /> : <Trash2 size={16} className="text-gray-400" />}
+            {confirm ? <Check size={16} /> : <Trash2 size={16} className="text-ash" />}
           </button>
-          <button onClick={() => setExpanded(!expanded)} className="p-1.5 hover:bg-gray-100 rounded-full">
+          <button onClick={() => setExpanded(!expanded)} className="p-1.5 hover:bg-mist rounded-full">
             {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
         </div>
       </div>
 
       {expanded && (
-        <div className="border-t border-gray-100 p-4 space-y-4">
+        <div className="border-t border-line p-4 space-y-4">
           {selectedOutfits.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Outfits</p>
+              <p className="text-xs font-semibold text-ash uppercase mb-2">Outfits</p>
               <div className="space-y-2">
                 {selectedOutfits.map(outfit => {
                   const items = outfit.itemIds.map(id => clothes.find(c => c.id === id)).filter(Boolean) as ClothingItem[];
@@ -130,7 +130,7 @@ function PackingListCard({ list, clothes, outfits, onDelete }: {
                           <img key={item.id} src={item.imageDataUrl} alt={item.name} className="w-10 h-10 rounded-full object-cover border-2 border-white" />
                         ))}
                       </div>
-                      <span className="text-sm text-gray-700">{outfit.name}</span>
+                      <span className="text-sm text-ink">{outfit.name}</span>
                     </div>
                   );
                 })}
@@ -140,13 +140,13 @@ function PackingListCard({ list, clothes, outfits, onDelete }: {
 
           {extraItems.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Extra Items</p>
+              <p className="text-xs font-semibold text-ash uppercase mb-2">Extra Items</p>
               <div className="flex gap-2 flex-wrap">
                 {extraItems.map(item => (
-                  <div key={item.id} className="flex items-center gap-1.5 bg-gray-50 rounded-full px-3 py-1">
+                  <div key={item.id} className="flex items-center gap-1.5 bg-paper rounded-full px-3 py-1">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={item.imageDataUrl} alt={item.name} className="w-5 h-5 rounded-full object-cover" />
-                    <span className="text-xs text-gray-600">{item.name}</span>
+                    <span className="text-xs text-ash">{item.name}</span>
                   </div>
                 ))}
               </div>
@@ -212,41 +212,41 @@ function PackingBuilder({ clothes, outfits, onSaved, onClose }: {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end md:items-center justify-center p-4">
-      <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-5 border-b border-gray-100">
+      <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between p-5 border-b border-line">
           <h2 className="text-lg font-semibold">New Packing List</h2>
-          <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-full"><X size={18} /></button>
+          <button onClick={onClose} className="p-1.5 hover:bg-mist rounded-full"><X size={18} /></button>
         </div>
 
         <div className="p-5 space-y-4">
           <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Trip Name *</label>
+            <label className="text-xs font-medium text-ash mb-1 block">Trip Name *</label>
             <input
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="e.g. NYC Weekend Trip"
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="w-full px-3 py-2.5 border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-olive"
             />
           </div>
 
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="text-xs font-medium text-gray-600 mb-1 block">Days</label>
+              <label className="text-xs font-medium text-ash mb-1 block">Days</label>
               <input
                 type="number"
                 min={1}
                 max={30}
                 value={tripDays}
                 onChange={e => setTripDays(Number(e.target.value))}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                className="w-full px-3 py-2.5 border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-olive"
               />
             </div>
             <div className="flex-1">
-              <label className="text-xs font-medium text-gray-600 mb-1 block">Occasion</label>
+              <label className="text-xs font-medium text-ash mb-1 block">Occasion</label>
               <select
                 value={occasion}
                 onChange={e => setOccasion(e.target.value)}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white"
+                className="w-full px-3 py-2.5 border border-line rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-olive bg-white"
               >
                 {Object.keys(OCCASION_SEASONS).map(o => (
                   <option key={o} value={o}>{o}</option>
@@ -258,14 +258,14 @@ function PackingBuilder({ clothes, outfits, onSaved, onClose }: {
           <button
             onClick={suggestPacking}
             disabled={outfits.length === 0}
-            className="w-full flex items-center justify-center gap-2 py-2.5 border-2 border-dashed border-indigo-300 text-indigo-600 rounded-xl text-sm font-medium hover:bg-indigo-50 transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-2.5 border-2 border-dashed border-olive text-olive rounded-md text-sm font-medium hover:bg-olive-tint transition-colors disabled:opacity-50"
           >
-            🧳 Auto-Suggest for {tripDays} Days
+            <Sparkles size={16} /> Auto-suggest for {tripDays} days
           </button>
 
           {outfits.length > 0 && (
             <div>
-              <label className="text-xs font-medium text-gray-600 mb-2 block">
+              <label className="text-xs font-medium text-ash mb-2 block">
                 Outfits ({selectedOutfitIds.length} selected)
               </label>
               <div className="space-y-2 max-h-48 overflow-y-auto">
@@ -276,8 +276,8 @@ function PackingBuilder({ clothes, outfits, onSaved, onClose }: {
                     <button
                       key={outfit.id}
                       onClick={() => toggleOutfit(outfit.id)}
-                      className={`w-full flex items-center gap-3 p-2.5 rounded-xl border transition-all text-left ${
-                        selected ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-gray-300'
+                      className={`w-full flex items-center gap-3 p-2.5 rounded-md border transition-all text-left ${
+                        selected ? 'border-olive bg-olive-tint' : 'border-line hover:border-line'
                       }`}
                     >
                       <div className="flex -space-x-1">
@@ -286,8 +286,8 @@ function PackingBuilder({ clothes, outfits, onSaved, onClose }: {
                           <img key={item.id} src={item.imageDataUrl} alt={item.name} className="w-8 h-8 rounded-full object-cover border-2 border-white" />
                         ))}
                       </div>
-                      <span className="text-sm text-gray-700 flex-1">{outfit.name}</span>
-                      {selected && <Check size={16} className="text-indigo-500 flex-shrink-0" />}
+                      <span className="text-sm text-ink flex-1">{outfit.name}</span>
+                      {selected && <Check size={16} className="text-olive flex-shrink-0" />}
                     </button>
                   );
                 })}
@@ -297,7 +297,7 @@ function PackingBuilder({ clothes, outfits, onSaved, onClose }: {
 
           {clothes.length > 0 && (
             <div>
-              <label className="text-xs font-medium text-gray-600 mb-2 block">
+              <label className="text-xs font-medium text-ash mb-2 block">
                 Extra Items ({selectedItemIds.length} selected)
               </label>
               <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
@@ -307,14 +307,14 @@ function PackingBuilder({ clothes, outfits, onSaved, onClose }: {
                     <button
                       key={item.id}
                       onClick={() => toggleItem(item.id)}
-                      className={`relative rounded-xl overflow-hidden border-2 transition-all ${
-                        selected ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-gray-100 hover:border-gray-300'
+                      className={`relative rounded-md overflow-hidden border-2 transition-all ${
+                        selected ? 'border-olive ring-2 ring-olive-tint' : 'border-line hover:border-line'
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={item.imageDataUrl} alt={item.name} className="w-full aspect-square object-cover" />
                       {selected && (
-                        <div className="absolute top-0.5 right-0.5 bg-indigo-500 text-white rounded-full p-0.5">
+                        <div className="absolute top-0.5 right-0.5 bg-olive text-white rounded-full p-0.5">
                           <Check size={8} />
                         </div>
                       )}
@@ -328,7 +328,7 @@ function PackingBuilder({ clothes, outfits, onSaved, onClose }: {
           <button
             onClick={handleSave}
             disabled={!name || saving}
-            className="w-full bg-indigo-600 text-white py-3 rounded-xl font-medium disabled:opacity-50 hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2"
+            className="w-full bg-olive text-white py-3 rounded-md font-medium disabled:opacity-50 hover:bg-olive-dark transition-colors flex items-center justify-center gap-2"
           >
             {saving ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
             {saving ? 'Saving...' : 'Save Packing List'}

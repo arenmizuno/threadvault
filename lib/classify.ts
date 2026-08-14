@@ -1,61 +1,59 @@
 import { ClothingCategory, Season } from './db';
 
-// Maps HuggingFace label -> our category
-const CATEGORY_MAP: Record<string, ClothingCategory> = {
-  shirt: 'tops', 't-shirt': 'tops', blouse: 'tops', top: 'tops', sweater: 'tops',
-  hoodie: 'tops', tank: 'tops', 'polo shirt': 'tops',
-  pants: 'bottoms', jeans: 'bottoms', shorts: 'bottoms', skirt: 'bottoms',
-  trousers: 'bottoms', leggings: 'bottoms',
-  dress: 'dresses', gown: 'dresses', jumpsuit: 'dresses',
+// Keyword -> category. Used to guess a category from whatever text the user
+// types (name / brand / notes). Multi-word and more specific keys are checked
+// first so "sports bra" wins over "bra", "t-shirt" over "shirt", etc.
+const CATEGORY_KEYWORDS: Record<string, ClothingCategory> = {
+  't-shirt': 'tops', 'tee shirt': 'tops', 'polo shirt': 'tops', 'tank top': 'tops',
+  'button up': 'tops', 'button-up': 'tops', 'crop top': 'tops',
+  shirt: 'tops', tee: 'tops', blouse: 'tops', top: 'tops', sweater: 'tops',
+  hoodie: 'tops', sweatshirt: 'tops', jumper: 'tops', turtleneck: 'tops', henley: 'tops',
+
+  jeans: 'bottoms', trousers: 'bottoms', chinos: 'bottoms', slacks: 'bottoms',
+  joggers: 'bottoms', sweatpants: 'bottoms', leggings: 'bottoms', culottes: 'bottoms',
+  pants: 'bottoms', shorts: 'bottoms', skirt: 'bottoms',
+
+  'maxi dress': 'dresses', 'mini dress': 'dresses', jumpsuit: 'dresses', romper: 'dresses',
+  dress: 'dresses', gown: 'dresses', frock: 'dresses',
+
+  'trench coat': 'outerwear', 'puffer': 'outerwear', 'rain jacket': 'outerwear',
+  'denim jacket': 'outerwear', 'leather jacket': 'outerwear', windbreaker: 'outerwear',
   jacket: 'outerwear', coat: 'outerwear', blazer: 'outerwear', cardigan: 'outerwear',
-  shoes: 'shoes', sneakers: 'shoes', boots: 'shoes', heels: 'shoes', sandals: 'shoes',
-  hat: 'accessories', bag: 'accessories', belt: 'accessories', scarf: 'accessories',
-  gloves: 'accessories', sunglasses: 'accessories',
-  sportswear: 'activewear', swimsuit: 'activewear', 'sports bra': 'activewear',
-  pajamas: 'sleepwear', nightgown: 'sleepwear',
+  parka: 'outerwear', overcoat: 'outerwear', vest: 'outerwear',
+
+  sneakers: 'shoes', trainers: 'shoes', loafers: 'shoes', 'high heels': 'shoes',
+  shoes: 'shoes', boots: 'shoes', heels: 'shoes', sandals: 'shoes', flats: 'shoes',
+  pumps: 'shoes', mules: 'shoes', 'flip flops': 'shoes', clogs: 'shoes',
+
+  sunglasses: 'accessories', necklace: 'accessories', bracelet: 'accessories',
+  earrings: 'accessories', watch: 'accessories', handbag: 'accessories', backpack: 'accessories',
+  hat: 'accessories', cap: 'accessories', beanie: 'accessories', bag: 'accessories',
+  belt: 'accessories', scarf: 'accessories', gloves: 'accessories', tie: 'accessories',
+  ring: 'accessories', purse: 'accessories', wallet: 'accessories',
+
+  'sports bra': 'activewear', 'gym shorts': 'activewear', 'yoga pants': 'activewear',
+  'track pants': 'activewear', sportswear: 'activewear', activewear: 'activewear',
+  swimsuit: 'activewear', bikini: 'activewear', 'workout': 'activewear', jersey: 'activewear',
+
+  pajamas: 'sleepwear', pyjamas: 'sleepwear', nightgown: 'sleepwear', robe: 'sleepwear',
+  'sleep shirt': 'sleepwear', loungewear: 'sleepwear',
 };
 
-// HuggingFace Inference API (free tier, no auth needed for some public models)
-const HF_API_URL =
-  'https://api-inference.huggingface.co/models/nickmuchi/vit-base-patch16-224-finetuned-fashion';
+// Keys sorted longest-first so specific phrases match before generic words.
+const SORTED_KEYWORDS = Object.keys(CATEGORY_KEYWORDS).sort((a, b) => b.length - a.length);
 
-export async function classifyClothing(imageDataUrl: string): Promise<{
-  category: ClothingCategory;
-  rawLabel: string;
-  confidence: number;
-}> {
-  try {
-    // Convert data URL to blob
-    const res = await fetch(imageDataUrl);
-    const blob = await res.blob();
-
-    const response = await fetch(HF_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': blob.type },
-      body: blob,
-    });
-
-    if (!response.ok) {
-      throw new Error(`HF API error ${response.status}`);
-    }
-
-    const results: Array<{ label: string; score: number }> = await response.json();
-    const top = results[0];
-    const rawLabel = top.label.toLowerCase();
-
-    // Find best matching category
-    let category: ClothingCategory = 'other';
-    for (const [key, cat] of Object.entries(CATEGORY_MAP)) {
-      if (rawLabel.includes(key)) {
-        category = cat;
-        break;
-      }
-    }
-
-    return { category, rawLabel: top.label, confidence: top.score };
-  } catch {
-    return { category: 'other', rawLabel: 'Unknown', confidence: 0 };
+/**
+ * Guess a clothing category from free text (name, brand, or notes).
+ * Runs fully on-device — no network, no API keys. Returns null when nothing
+ * matches so callers can leave the user's own choice untouched.
+ */
+export function guessCategory(text: string): ClothingCategory | null {
+  const haystack = text.toLowerCase();
+  if (!haystack.trim()) return null;
+  for (const key of SORTED_KEYWORDS) {
+    if (haystack.includes(key)) return CATEGORY_KEYWORDS[key];
   }
+  return null;
 }
 
 // Dominant color extraction from image using Canvas API

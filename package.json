@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
+    "@mlc-ai/web-llm": "^0.2.84",
     "color-thief-browser": "^2.0.2",
     "idb": "^8.0.3",
     "lucide-react": "^1.21.0",

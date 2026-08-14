@@ -19,6 +19,8 @@ export interface ClothingItem {
   uploadedAt: string;      // ISO date string
   timesWorn: number;
   lastWorn?: string;
+  embedding?: number[];    // CLIP image embedding (unit-normalized) for vibe search
+  embModel?: string;       // which CLIP model produced `embedding`
 }
 
 export interface Outfit {
@@ -30,6 +32,7 @@ export interface Outfit {
   notes?: string;
   createdAt: string;
   timesWorn: number;
+  lastWorn?: string;
 }
 
 export interface PackingList {
@@ -98,6 +101,60 @@ export async function deleteClothingItem(id: string): Promise<void> {
 
 export async function updateClothingItem(item: ClothingItem): Promise<void> {
   const db = await getDB();
+  await db.put('clothes', item);
+}
+
+/** Record that a single item was worn today. Returns the updated item. */
+export async function recordWear(id: string, when = new Date()): Promise<ClothingItem | null> {
+  const db = await getDB();
+  const item = await db.get('clothes', id);
+  if (!item) return null;
+  item.timesWorn = (item.timesWorn || 0) + 1;
+  item.lastWorn = when.toISOString();
+  await db.put('clothes', item);
+  return item;
+}
+
+/**
+ * Record wearing a whole outfit today: bumps the outfit's wear count and each
+ * of its items' wear counts in one pass. Returns the updated outfit + items.
+ */
+export async function recordOutfitWear(
+  outfit: Outfit,
+  when = new Date(),
+): Promise<{ outfit: Outfit; items: ClothingItem[] }> {
+  const db = await getDB();
+  const iso = when.toISOString();
+  const tx = db.transaction(['clothes', 'outfits'], 'readwrite');
+
+  const updatedItems: ClothingItem[] = [];
+  for (const itemId of outfit.itemIds) {
+    const item = await tx.objectStore('clothes').get(itemId);
+    if (!item) continue;
+    item.timesWorn = (item.timesWorn || 0) + 1;
+    item.lastWorn = iso;
+    await tx.objectStore('clothes').put(item);
+    updatedItems.push(item);
+  }
+
+  const updatedOutfit: Outfit = {
+    ...outfit,
+    timesWorn: (outfit.timesWorn || 0) + 1,
+    lastWorn: iso,
+  };
+  await tx.objectStore('outfits').put(updatedOutfit);
+  await tx.done;
+
+  return { outfit: updatedOutfit, items: updatedItems };
+}
+
+/** Persist a computed CLIP embedding onto an item (used by vibe search). */
+export async function setItemEmbedding(id: string, embedding: number[], embModel: string): Promise<void> {
+  const db = await getDB();
+  const item = await db.get('clothes', id);
+  if (!item) return;
+  item.embedding = embedding;
+  item.embModel = embModel;
   await db.put('clothes', item);
 }
 

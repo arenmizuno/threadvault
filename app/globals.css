@@ -1,10 +1,44 @@
 @import "tailwindcss";
 
+/* ThreadVault — "Field" theme: minimal menswear.
+   Warm paper surfaces, near-black ink text, a single restrained olive accent. */
+@theme {
+  --color-paper: #faf9f6;   /* app background */
+  --color-panel: #ffffff;   /* cards / sheets */
+  --color-ink: #1c1917;     /* primary text */
+  --color-ash: #78716c;     /* secondary text */
+  --color-line: #e7e3db;    /* hairline borders */
+  --color-mist: #f1efea;    /* subtle fills: tracks, placeholders */
+  --color-olive: #4b5320;         /* accent / primary actions */
+  --color-olive-dark: #3a4019;    /* accent hover */
+  --color-olive-tint: #eceee3;    /* accent wash / selected surfaces */
+
+  --radius: 8px;
+}
+
 body {
-  background: #f9fafb;
-  color: #111827;
+  background: #faf9f6;
+  color: #1c1917;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Hide scrollbars on filter strips */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Respect the iPhone home-bar / notch safe areas for the fixed bottom nav */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.safe-top { padding-top: env(safe-area-inset-top, 0px); }
+
+/* Small uppercase section label — editorial menswear tone */
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-ash);
+}
+
+/* Tabular figures for stats / counts */
+.tnum { font-variant-numeric: tabular-nums; }
